@@ -30,7 +30,7 @@ jobs:
       - name: Download the release tarball
         run: |
           mkdir pkg
-          gh release download "$TAG" --repo "$SOURCE_REPO" --pattern '*.tgz' --dir pkg
+          gh release download "$TAG" --repo "$SOURCE_REPO" --pattern 'buildproveship-config-*.tgz' --dir pkg
           test "$(ls pkg | wc -l)" = "1"
       - name: Verify it was built by the source release workflow
         run: |
