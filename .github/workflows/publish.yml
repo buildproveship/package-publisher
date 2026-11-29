@@ -49,6 +49,6 @@ jobs:
           registry-url: https://npm.pkg.github.com
           scope: "@buildproveship"
       - name: Publish
-        run: npm publish pkg/*.tgz
+        run: npm publish ./pkg/*.tgz
         env:
           NODE_AUTH_TOKEN: ${{ github.token }}
