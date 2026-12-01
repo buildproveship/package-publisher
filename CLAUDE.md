@@ -1,0 +1,37 @@
+# Claude Code instructions
+
+Follow AGENTS.md; its rules apply to Claude Code too.
+
+@AGENTS.md
+
+## This repository
+
+Publishes `@buildproveship/config` to GitHub Packages (see README.md). `.github/workflows/publish.yml` is a thin caller of
+`pamirascent/code-governance`'s `reusable-attested-publish.yml`, pinned by tag: it keeps only the trigger, the inputs and the
+permissions. A real difference becomes an input of the reusable workflow, never steps here. Never weaken the attestation check.
+
+## Design and product rules (all agents)
+
+Load `skills/buildproveship-rules/SKILL.md` at the start of any design, product or feature work: its owner rules always,
+its design rules for any screen or copy, and the file for the product you work on. When the owner decides something,
+update that file in pamirascent/code-governance in the same piece of work as the Jira comment, and put a `Rules:` line
+in the commit (the shared `commit-msg` hook checks it). This applies to every agent: Claude, Codex and ChatGPT,
+Copilot, local models and the product's Bedrock agents.
+
+## Code quality (all changes)
+
+Follow the five guiding principles at the top of the `buildproveship-code-quality` skill (one source of truth, maximum reuse, official guidance first, no anti-patterns, rename as you go).
+Follow `skills/buildproveship-code-quality/SKILL.md` before writing code and before saying a change is done: no legacy
+or compatibility code without a named consumer; search npm, the SDK, the framework or the CLI before writing a
+helper; import shared code from `@buildproveship/test-management`, TDM `dev-fixtures`, `@pamirascent/code-governance`,
+`@buildproveship/ui-web` or `@buildproveship/tokens`, never copy it; depend on published `^` versions only; never weaken
+a lint rule, test or guard to go green, and give every disable comment a reason; READMEs describe today's code.
+An app takes its colours and components only from `@buildproveship/tokens` and `@buildproveship/ui-web`: no literal colour, no re-declared palette variable and no local copy of a ui-web component. List the app's source globs in `designSystem.paths` in `buildproveship-guardrails.json` and `check:guardrails` fails on any of them. Renovate opens ui-web and tokens updates at once and never automerges them: check each PR out on the Mac, run `npm run check`, then merge, so keep up with them.
+The check command is `npm run check` (`scripts/check.sh`: actionlint on the workflow); it runs `npm run check:guardrails`, which the pre-push check enforces.
+
+## Git hooks are the gate (all agents)
+
+- There is no pull-request CI. The husky hooks are the gate: pre-commit runs lint-staged (cached Prettier and ESLint on the staged files) and gitleaks; pre-push runs `npm run check`.
+- Never bypass a hook: no `--no-verify`, no `git commit -n`, no `HUSKY=0`, no `core.hooksPath` override. Claude Code refuses these commands through `.claude/settings.json`; every other agent (Codex, Copilot, local models) follows the same rule. If a hook fails, fix the cause; if the hook itself looks wrong, stop and say so.
+- Merge your own PR only after pre-push `npm run check` passed on the branch head you are merging. Hold it with the `do-not-merge` label until then. A history-preserving move uses a merge commit (`needs-merge-commit`).
+- Renovate runs once a month. Check its PR out on the Mac and run `npm run check` before merging; it never automerges.

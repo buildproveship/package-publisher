@@ -1,7 +1,4 @@
-# Publishes a @buildproveship npm package to GitHub Packages using this repo's built-in token (no stored credential).
-# The package is owned by the buildproveship org, so only a workflow in a buildproveship repo can publish it. The source
-# repo (pamirascent/code-governance) builds the tarball, attests its provenance and dispatches this workflow.
-# The tarball is only published if its build attestation proves it came from the source repo's release workflow.
+# Thin caller (owner CI decision, 1 Dec 2026, RRDPLAT-187): the steps live in pamirascent/code-governance, pinned by tag. Publishes @buildproveship/config to GitHub Packages with this repo's built-in token (no stored credential) from the attested release tarball of pamirascent/code-governance: the tarball is published only if its build attestation proves it came from that repo's release workflow for that tag.
 name: Publish package
 on:
   workflow_dispatch:
@@ -12,43 +9,14 @@ on:
         type: string
 permissions:
   contents: read
-  packages: write
-concurrency:
-  group: publish-${{ inputs.tag }}
-  cancel-in-progress: false
 jobs:
   publish:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    env:
-      SOURCE_REPO: pamirascent/code-governance
-      TAG: ${{ inputs.tag }}
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - name: Tag is a release tag
-        run: echo "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'
-      - name: Download the release tarball
-        run: |
-          mkdir pkg
-          gh release download "$TAG" --repo "$SOURCE_REPO" --pattern 'buildproveship-config-*.tgz' --dir pkg
-          test "$(ls pkg | wc -l)" = "1"
-      - name: Verify it was built by the source release workflow
-        run: |
-          gh attestation verify pkg/*.tgz --repo "$SOURCE_REPO" \
-            --signer-workflow "$SOURCE_REPO/.github/workflows/release.yml" \
-            --source-ref "refs/tags/$TAG"
-      - name: Package name and version match the tag
-        run: |
-          tar -xzOf pkg/*.tgz package/package.json > pkg.json
-          test "$(node -p 'require("./pkg.json").name')" = "@buildproveship/config"
-          test "v$(node -p 'require("./pkg.json").version')" = "$TAG"
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          package-manager-cache: false
-          registry-url: https://npm.pkg.github.com
-          scope: "@buildproveship"
-      - name: Publish
-        run: npm publish ./pkg/*.tgz
-        env:
-          NODE_AUTH_TOKEN: ${{ github.token }}
+    permissions:
+      contents: read
+      packages: write
+    uses: pamirascent/code-governance/.github/workflows/reusable-attested-publish.yml@v14.3.0
+    with:
+      tag: ${{ inputs.tag }}
+      source-repo: pamirascent/code-governance
+      tarball-pattern: buildproveship-config-*.tgz
+      package-name: "@buildproveship/config"
