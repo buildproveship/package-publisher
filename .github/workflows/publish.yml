@@ -14,7 +14,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: pamirascent/code-governance/.github/workflows/reusable-attested-publish.yml@v14.3.0
+    uses: pamirascent/code-governance/.github/workflows/reusable-attested-publish.yml@78900de691b4dc0abe0dc021be6331d363aa91bb # v14.14.0
     with:
       tag: ${{ inputs.tag }}
       source-repo: pamirascent/code-governance
