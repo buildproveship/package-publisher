@@ -20,3 +20,4 @@ jobs:
       source-repo: pamirascent/code-governance
       tarball-pattern: buildproveship-config-*.tgz
       package-name: "@buildproveship/config"
+      node-version: 24.24.0

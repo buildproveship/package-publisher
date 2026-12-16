@@ -5,3 +5,4 @@ set -eu
 cd "$(dirname "$0")/.."
 command -v actionlint >/dev/null 2>&1 || { echo "check: actionlint is not installed (brew install actionlint)" >&2; exit 1; }
 actionlint
+bash tests/node-version.test.sh
