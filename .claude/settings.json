@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx --no-install bps-no-bypass-hook"
+            "command": "pnpm exec bps-no-bypass-hook"
           }
         ]
       }

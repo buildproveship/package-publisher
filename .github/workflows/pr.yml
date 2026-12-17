@@ -2,7 +2,7 @@ name: Linux PR check
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
 permissions:
   contents: read
 concurrency:
@@ -10,27 +10,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   ci:
-    name: ci / ci
     if: github.event.pull_request.draft != true
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24.24.0
-          cache: npm
-          cache-dependency-path: package-lock.json
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Install verified actionlint
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP"
-          curl -fsSLO https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
-          echo '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  actionlint_1.7.12_linux_amd64.tar.gz' | sha256sum -c -
-          tar -xzf actionlint_1.7.12_linux_amd64.tar.gz actionlint
-          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-      - run: npm run check
+    # Local reusable workflows resolve at the caller's exact commit.
+    uses: ./.github/workflows/reusable-pr.yml
+    with:
+      node-version: 24.24.0

@@ -2,6 +2,6 @@
 # Test classification: unit
 # Review status: Not Reviewed
 # Evidence: synthetic
-# Scope: require the patched Node runtime in the publish workflow.
+# Scope: validate the runtime, install and workflow contracts together.
 set -euo pipefail
-grep -Eq '^[[:space:]]+node-version: 24[.]24[.]0$' .github/workflows/publish.yml
+node tests/supply-chain.js

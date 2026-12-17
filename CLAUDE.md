@@ -7,7 +7,7 @@ Follow AGENTS.md; its rules apply to Claude Code too.
 ## This repository
 
 Publishes `@buildproveship/config` to GitHub Packages (see README.md). `.github/workflows/publish.yml` is a thin caller of
-`pamirascent/code-governance`'s `reusable-attested-publish.yml`, pinned by tag: it keeps only the trigger, the inputs and the
+`pamirascent/code-governance`'s `reusable-attested-publish.yml`, pinned by commit SHA: it keeps only the trigger, concurrency, inputs and
 permissions. A real difference becomes an input of the reusable workflow, never steps here. Never weaken the attestation check.
 
 ## Design and product rules (all agents)
@@ -26,8 +26,9 @@ or compatibility code without a named consumer; search npm, the SDK, the framewo
 helper; import shared code from `@buildproveship/test-management`, TDM `dev-fixtures`, `@pamirascent/code-governance`,
 `@buildproveship/ui-web` or `@buildproveship/tokens`, never copy it; depend on published `^` versions only; never weaken
 a lint rule, test or guard to go green, and give every disable comment a reason; READMEs describe today's code.
-An app takes its colours and components only from `@buildproveship/tokens` and `@buildproveship/ui-web`: no literal colour, no re-declared palette variable and no local copy of a ui-web component. List the app's source globs in `designSystem.paths` in `buildproveship-guardrails.json` and `check:guardrails` fails on any of them. Renovate opens ui-web and tokens updates at once and never automerges them: check each PR out on the Mac, run `npm run check`, then merge, so keep up with them.
-The check command is `npm run check` (`scripts/check.sh`: actionlint on the workflow); it runs `npm run check:guardrails`, which the pre-push check enforces.
+An app takes its colours and components only from `@buildproveship/tokens` and `@buildproveship/ui-web`: no literal colour, no re-declared palette variable and no local copy of a ui-web component. List the app's source globs in `designSystem.paths` in `buildproveship-guardrails.json` and `check:guardrails` fails on any of them. Renovate opens ui-web and tokens updates at once and never automerges them: check each PR out on the Mac, run `pnpm run check`, then merge, so keep up with them.
+Use the pnpm version in `package.json` and commit only `pnpm-lock.yaml`. Resolve `@pamirascent` from npmjs and `@buildproveship` from GitHub Packages.
+The check command is `pnpm run check` (`scripts/check.sh`: actionlint and supply-chain contract tests); it runs `pnpm run check:guardrails`, which the pre-push check enforces.
 
 ## Git hooks are the gate (all agents)
 

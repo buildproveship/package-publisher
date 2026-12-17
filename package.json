@@ -1,19 +1,22 @@
 {
   "name": "package-publisher",
   "private": true,
-  "description": "Node tooling only: the shared git hooks and guardrails from @pamirascent/code-governance. The only code is one thin workflow.",
+  "description": "Local checks and hooks for the attested configuration publisher.",
   "engines": {
-    "node": ">=22.19.0"
+    "node": ">=24.24.0"
   },
   "scripts": {
     "prepare": "buildproveship-hooks install",
-    "check": "sh scripts/check.sh && npm run check:guardrails",
+    "check": "sh scripts/check.sh && pnpm run check:guardrails",
     "check:guardrails": "buildproveship-guardrails"
   },
   "devDependencies": {
     "@pamirascent/code-governance": "^14.36.0",
-    "prettier": "3.10.1"
+    "eslint": "^10.16.0",
+    "prettier": "3.10.1",
+    "yaml": "^2.9.1"
   },
   "type": "module",
-  "prettier": "@pamirascent/code-governance/prettier"
+  "prettier": "@pamirascent/code-governance/prettier",
+  "packageManager": "pnpm@12.28.0"
 }
